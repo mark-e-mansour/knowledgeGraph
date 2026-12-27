@@ -40,7 +40,7 @@ export type RelatedResponse = {
   error?: string;
 };
 
-// Types used by react-force-graph
+// Types used by react-force-graph-2d
 export type FGNode = {
   id: number;
   title: string;
