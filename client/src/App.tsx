@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import ForceGraph2D, { ForceGraphMethods } from "react-force-graph-2d";
+import ForceGraph2D, { type ForceGraphMethods } from "react-force-graph-2d";
 
 import GraphsList from "./components/GraphsList";
 import GraphDetails from "./components/GraphDetails";
 import { graphsApi } from "./api/graphs";
-import { FGData, FGLink, FGNode, DbNode, GraphMeta, GraphListItem, RelatedItem } from "./types/graph";
+import { errorMessage } from "./lib/errors";
+import { parseTopics } from "./lib/topics";
+import type { FGData, FGLink, FGNode, DbNode, GraphMeta, GraphListItem, RelatedItem } from "./types/graph";
 import "./App.css";
 
 
@@ -70,24 +72,7 @@ export default function App() {
   // -----------------------------
   // Parse topics from textarea
   // -----------------------------
-  const topicsList = useMemo<string[]>(() => {
-    const lines = topicsText
-      .split("\n")
-      .map((s) => s.trim())
-      .filter(Boolean);
-
-    // de-dupe case-insensitive while keeping order
-    const seen = new Set<string>();
-    const unique: string[] = [];
-    for (const t of lines) {
-      const key = t.toLowerCase();
-      if (!seen.has(key)) {
-        seen.add(key);
-        unique.push(t);
-      }
-    }
-    return unique;
-  }, [topicsText]);
+  const topicsList = useMemo(() => parseTopics(topicsText), [topicsText]);
 
   // -----------------------------
   // Build ForceGraph data
@@ -127,8 +112,8 @@ export default function App() {
 
       // Refresh graphs list so the new graph appears
       void refreshGraphs();
-    } catch (e: any) {
-      setCreateError(e?.message || "Failed to create graph.");
+    } catch (e) {
+      setCreateError(errorMessage(e, "Failed to create graph."));
     } finally {
       setIsCreating(false);
     }
@@ -143,10 +128,7 @@ export default function App() {
     setIsSavingTopics(true);
     setSaveTopicsError("");
 
-    const topics = editTopicsText
-      .split("\n")
-      .map((s) => s.trim())
-      .filter(Boolean);
+    const topics = parseTopics(editTopicsText);
 
     if (topics.length < 1) {
       setSaveTopicsError("Please provide at least 1 topic.");
@@ -165,8 +147,8 @@ export default function App() {
       setNodes(res.topics);
       setSelectedNode(null);
       setRelated([]);
-    } catch (e: any) {
-      setSaveTopicsError(e?.message || "Failed to save topics.");
+    } catch (e) {
+      setSaveTopicsError(errorMessage(e, "Failed to save topics."));
     } finally {
       setIsSavingTopics(false);
     }
@@ -198,8 +180,8 @@ export default function App() {
 
       // Update graphs list row
       setGraphs((prev) => prev.map(g => (g.id === updated.id ? updated : g)));
-    } catch (e: any) {
-      setRenameError(e?.message || "Failed to rename graph.");
+    } catch (e) {
+      setRenameError(errorMessage(e, "Failed to rename graph."));
     } finally {
       setIsRenaming(false);
     }
@@ -220,8 +202,8 @@ export default function App() {
 
       const data = res.graphs;
       setGraphs(data);
-    } catch (e: any) {
-      setGraphsError(e?.message || "Failed to load graphs.");
+    } catch (e) {
+      setGraphsError(errorMessage(e, "Failed to load graphs."));
     } finally {
       setIsLoadingGraphs(false);
     }
@@ -261,8 +243,8 @@ export default function App() {
         setEditTopicsText("");
         setRenameText("");
       }
-    } catch (e: any) {
-      setDeleteGraphError(e?.message || "Failed to delete graph.");
+    } catch (e) {
+      setDeleteGraphError(errorMessage(e, "Failed to delete graph."));
     } finally {
       setIsDeletingGraph(false);
     }
@@ -305,8 +287,8 @@ export default function App() {
           const screenWidth = window.screen.width;
           fgRef.current?.centerAt(screenWidth / 6, 150);
         }, 300);
-      } catch (e: any) {
-        if (!cancelled) setLoadError(e?.message || "Failed to load graph.");
+      } catch (e) {
+        if (!cancelled) setLoadError(errorMessage(e, "Failed to load graph."));
       } finally {
         if (!cancelled) setIsLoadingGraph(false);
       }
@@ -334,8 +316,8 @@ export default function App() {
         throw new Error(res?.error || "Failed to load related topics.");
       }
       setRelated(res.related);
-    } catch (e: any) {
-      setRelatedError(e?.message || "Failed to load related topics.");
+    } catch (e) {
+      setRelatedError(errorMessage(e, "Failed to load related topics."));
     } finally {
       setIsLoadingRelated(false);
     }
@@ -597,7 +579,7 @@ export default function App() {
 
           {!graphId ? (
             <div style={{ color: "#666" }}>
-              Generate a graph or select onefirst. Then click a node to see its related
+              Generate a graph or select one first. Then click a node to see its related
               topics and scores.
             </div>
           ) : (
