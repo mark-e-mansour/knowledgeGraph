@@ -9,7 +9,7 @@ Build graphs of topics, then click any topic to see how strongly it relates to t
 <!-- TODO: add a screenshot or GIF of the graph view here -->
 
 ## What it does
-
+asasa
 - Create a graph from a list of topics (one per line).
 - Visualize it as an interactive force-directed graph.
 - Click a topic to rank related topics across all your other graphs, with a score and a plain-language reason for each match.
