@@ -1,0 +1,25 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: ci
+
+  - package-ecosystem: npm
+    directories: ["/client", "/server"]
+    schedule:
+      interval: weekly
+    groups:
+      development:
+        dependency-type: development
+        update-types: ["minor", "patch"]
+      production:
+        dependency-type: production
+        update-types: ["minor", "patch"]
+    commit-message:
+      prefix: chore
