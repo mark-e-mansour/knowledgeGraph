@@ -12,6 +12,7 @@ server/node_modules/
 client/node_modules/
 dist
 dist-ssr
+.vite
 *.local
 
 # Editor directories and files
