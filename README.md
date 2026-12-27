@@ -120,3 +120,7 @@ CI runs all three on every push and pull request, against a Postgres service con
 - **Semantic similarity.** Score topics with text embeddings (stored with `pgvector`) so related concepts match even when they share no letters, while keeping the lexical score as an explainable fallback.
 - **Candidate filtering in the database**, as described under trade-offs.
 - **Draw links in the graph** between related topics, weighted by score.
+
+## License
+
+[MIT](LICENSE)
