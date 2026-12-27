@@ -1,0 +1,12 @@
+# Code owners are requested for review automatically on pull requests
+# that touch matching paths. The last matching pattern wins.
+# https://docs.github.com/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+
+# Default owner for everything in the repository
+*                     @mark-e-mansour
+
+# CI, repository settings and ownership rules
+/.github/             @mark-e-mansour
+
+# Database schema
+/server/sql/          @mark-e-mansour
