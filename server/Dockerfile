@@ -1,5 +1,5 @@
 # ---- Build stage ----
-FROM node:20-alpine AS build
+FROM node:24-alpine AS build
 WORKDIR /app
 
 # Install deps (cache-friendly)
@@ -13,7 +13,7 @@ COPY . .
 RUN npm run build
 
 # ---- Runtime stage ----
-FROM node:20-alpine AS runtime
+FROM node:24-alpine AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
 
@@ -24,8 +24,9 @@ RUN npm ci --omit=dev
 # Copy built output
 COPY --from=build /app/dist ./dist
 
+# Run as the unprivileged user that ships with the node image
+USER node
+
 EXPOSE 4000
 
-# IMPORTANT:
-# If your compiled entry is not dist/index.js, change it here.
 CMD ["node", "dist/index.js"]
